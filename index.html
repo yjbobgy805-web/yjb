@@ -44,6 +44,44 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        .section-nav {
+            top: var(--site-header-height, 101px);
+        }
+
+        @media (max-width: 420px) {
+            .tab-btn {
+                min-width: 0;
+                padding-inline: 0.25rem;
+                font-size: 0.875em;
+                line-height: 1.35;
+                white-space: normal;
+                word-break: keep-all;
+                overflow-wrap: anywhere;
+            }
+
+            #page-home h2,
+            #page-national p,
+            #page-total p,
+            #page-endoscopy p {
+                word-break: keep-all;
+                overflow-wrap: anywhere;
+            }
+
+            #screening-sms-form .screening-date-row > label {
+                min-width: 0;
+            }
+
+            #screening-sms-form input[type="date"] {
+                max-width: min(100%, 11rem);
+            }
+        }
+
+        @media (max-width: 360px) {
+            #screening-sms-form .screening-date-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.25rem;
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-900 pb-12 antialiased">
@@ -78,22 +116,19 @@
     <main class="max-w-md mx-auto px-4 pt-4">
 
         <!-- 1. 메인 홈 화면 -->
-        <section id="page-home" class="page-content space-y-5">
+        <section id="page-home" class="page-content space-y-3">
             <!-- 메인 안내 배너 -->
             <div class="bg-gradient-to-r from-brand-orange to-orange-400 rounded-2xl p-5 text-white shadow-md relative overflow-hidden">
                 <div class="relative z-10">
-                    <span class="inline-block bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-full mb-2">맞춤형 건강검진</span>
-                    <h2 class="text-xl font-bold leading-snug mb-1">정확한 진단과 세심한 케어</h2>
+                    <span class="inline-block bg-white/20 text-white text-sm font-semibold px-2.5 py-1 rounded-full mb-2">원스톱 건강검진</span>
+                    <h2 class="text-lg font-bold leading-snug mb-1"><span style="font-size: calc(1em - 1pt)">접수부터, 검사까지</span> 한 층에서 끝나는 건강검진!</h2>
                     <p class="text-orange-100 text-sm font-normal">양정분 검진센터에서 당신의 건강을 지키세요.</p>
                 </div>
                 <i class="fa-solid fa-heart-pulse absolute -right-3 -bottom-3 text-white/10 text-8xl"></i>
             </div>
 
-            <!-- 2x2 카테고리 버튼 -->
+            <!-- 홈 검진 메뉴 -->
             <div>
-                <h3 class="text-base font-bold text-brand-dark mb-3 px-1 flex items-center gap-2">
-                    <i class="fa-solid fa-grid-2 text-brand-orange"></i> 검진 안내 선택
-                </h3>
                 <div class="grid grid-cols-2 gap-3.5">
                     <!-- 공단검진 안내 -->
                     <button onclick="showPage('national')" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-brand-orange transition flex flex-col items-center text-center group">
@@ -101,6 +136,11 @@
                             <i class="fa-solid fa-file-medical"></i>
                         </div>
                         <span class="font-bold text-brand-dark text-base">공단검진</span>
+                    </button>
+
+                    <button type="button" id="open-checkup-guide-home"
+                            class="flex items-center justify-center rounded-2xl bg-brand-orange p-4 text-center text-base font-bold text-white shadow-sm transition hover:bg-orange-600">
+                        <span style="font-size: calc(1em + 1px)">올해<br>내 검진<br><span class="inline-flex items-center gap-1">알아보기<i class="fa-solid fa-magnifying-glass text-base" aria-hidden="true"></i></span></span>
                     </button>
 
                     <!-- 종합검진 안내 -->
@@ -120,11 +160,19 @@
                     </button>
 
                     <!-- 내시경 안내 -->
-                    <button onclick="showPage('endoscopy')" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-brand-orange transition flex flex-col items-center text-center group">
+                    <button onclick="showPage('endoscopy', 'endo-stomach')" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-brand-orange transition flex flex-col items-center text-center group">
                         <div class="w-14 h-14 bg-orange-50 text-brand-orange rounded-2xl flex items-center justify-center mb-3 text-2xl group-hover:scale-105 transition">
                             <i class="fa-solid fa-calendar-check"></i>
                         </div>
                         <span class="font-bold text-brand-dark text-base">내시경 안내</span>
+                    </button>
+
+                    <!-- 의료진 스케줄 -->
+                    <button onclick="showPage('endoscopy', 'endo-schedule')" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:border-brand-orange transition flex flex-col items-center text-center group">
+                        <div class="w-14 h-14 bg-orange-50 text-brand-orange rounded-2xl flex items-center justify-center mb-3 text-2xl group-hover:scale-105 transition">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <span class="font-bold text-brand-dark text-base">의료진 스케줄</span>
                     </button>
                 </div>
             </div>
@@ -136,10 +184,10 @@
 
 
 <!-- 고정 하단/서브 바 네비게이션 -->
-<div class="sticky top-[101px] z-30 bg-gray-100 py-2 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
+<div class="section-nav sticky z-30 bg-gray-100 -mt-4 py-1 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
+    <button onclick="scrollToSection('nat-notice')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">안내사항</button>
     <button onclick="scrollToSection('nat-general')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">일반건강검진</button>
     <button onclick="scrollToSection('nat-cancer')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">암검진</button>
-    <button onclick="scrollToSection('nat-notice')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">안내사항</button>
 </div>
 
 <div class="bg-orange-50 rounded-xl border border-orange-200 p-3.5 flex items-center gap-3 shadow-sm">
@@ -148,13 +196,105 @@
     </span>
     <div>
         <p class="text-base font-bold text-gray-900">국가건강검진 안내</p>
-        <p class="mt-1 text-sm text-gray-700">국민건강보험공단에서 정한 대상자는 일반건강검진과 국가암검진을 받으실 수 있습니다. 올해 받을 수 있는 검진 항목은 아래 <strong>‘올해 내 검진 알아보기’</strong>에서 확인해 주세요. 암검진은 항목과 대상에 따라 본인부담금이 발생할 수 있습니다.</p>
+        <p class="mt-1 text-sm text-gray-700">국민건강보험공단에서 정한 대상자는 일반건강검진과 국가암검진을 받으실 수 있습니다. 암검진은 항목과 대상에 따라 본인부담금이 발생할 수 있습니다.</p>
     </div>
 </div>
-<button type="button" id="open-checkup-guide"
-        class="w-full rounded-xl bg-brand-orange px-4 py-3.5 text-base font-bold text-white shadow-sm hover:bg-orange-600">
-    <i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i> 올해 내 검진 알아보기
-</button>
+            <!-- 검진 시 주의사항 -->
+            <div id="nat-notice" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <div class="flex items-center gap-2 border-b border-gray-100 pb-3 mb-4">
+                    <i class="fa-solid fa-circle-exclamation text-brand-orange text-xl"></i>
+                    <h2 class="text-lg font-bold text-brand-dark">&nbsp;2027년 검진 시 안내사항</h2>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="p-2.5 bg-orange-50/70 rounded-xl border border-orange-100 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-brand-orange mt-1 text-base"></i>
+                        <div class="min-w-0">
+                            <p class="text-base text-brand-dark font-bold">2027년은 홀수년도 출생자가 대상입니다.</p>
+                            <p class="mt-1 text-sm text-brand-orange">※ 가입 유형과 검사 항목에 따라 대상 여부가 달라질 수 있습니다.</p>
+                            <button type="button" id="open-checkup-guide-notice"
+                                    class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-brand-orange px-3 py-2 text-sm font-bold text-white hover:bg-orange-600">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> 올해 내 검진 알아보기
+                            </button>
+                        </div>
+                    </div>
+<div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+    <!-- 아이콘: FontAwesome 신분증(id-card) 아이콘 -->
+    <i class="fa-solid fa-address-card text-brand-orange mt-1 text-base"></i>
+    <p class="text-base text-gray-800 font-medium">내원 시 <strong>신분증</strong>을 반드시 지참해 주세요.</p>
+</div>
+
+<div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+    <i class="fa-solid fa-utensils text-brand-orange mt-1 text-base"></i>
+    <div>
+        <p class="text-base text-gray-800 font-medium">
+            8시간 이상 <strong>금식</strong>해서 내원해 주세요.
+        </p>
+        <p class="text-sm text-brand-orange font-medium mt-0.5">
+            ※ <strong>예약 필요 없이</strong> 금식 후 내원하시면 됩니다. (선착순 접수) 
+        </p>
+    </div>
+</div>
+
+                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+                        <i class="fa-solid fa-pills text-brand-orange mt-1 text-base"></i>
+                     <div>
+
+<p class="text-base text-gray-800 font-medium">평소 <strong>복용 중인 약</strong>이 있다면 담당의와 상담하세요.</p>
+
+<p class="text-sm text-brand-orange font-medium mt-0.5">
+    혈압약/ 당뇨약/ 인슐린/ 항응고제(아스피린 등)
+</p>
+
+
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+                        <i class="fa-solid fa-gem text-brand-orange mt-1 text-base"></i>
+                        <div>
+                            <p class="text-base text-gray-800 font-medium">탈의 시 <strong>목걸이</strong>는 빼 주세요.</p>
+                            <p class="text-sm text-brand-orange font-medium mt-0.5">※ 분실 시 책임지지 않습니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
+                        <i class="fa-solid fa-syringe text-brand-orange mt-1 text-base" aria-hidden="true"></i>
+                        <p class="text-base text-gray-800"><strong>마운자로·위고비 사용 중인 분</strong>은 내시경 검사가 제한될 수 있으므로 내원 전 의료진과 상담해 주세요.</p>
+                    </div>
+
+                    <div class="p-2.5 bg-[#FFF5F5] rounded-xl border border-pink-100 flex items-start gap-3">
+                        <i class="fa-solid fa-droplet text-pink-700 mt-1 text-base" aria-hidden="true"></i>
+                        <p class="text-base text-gray-800"><strong>생리 중인 경우</strong> 가급적 생리 종료 3~5일 후 내원해 주세요.</p>
+                    </div>
+                    <div class="p-2.5 bg-[#FFF5F5] rounded-xl border border-pink-100 flex items-start gap-3">
+                        <i class="fa-solid fa-person-pregnant text-pink-700 mt-1 text-base" aria-hidden="true"></i>
+                        <p class="text-base text-gray-800"><strong>임신 중</strong>이거나 <strong>임신 가능성</strong>이 있거나 <strong>수유 중</strong>이라면 검사 전 의료진에게 알려 주세요.</p>
+                    </div>
+                    <!-- 검진결과 카카오톡 안내 -->
+                    <div class="bg-orange-50 rounded-xl border border-orange-200 p-3.5 flex items-center gap-3 shadow-sm">
+
+                        <img
+                            src="https://cdn.simpleicons.org/kakaotalk/FFCD00"
+                            alt="카카오톡"
+                            class="w-8 h-8 flex-shrink-0"
+                        >
+
+                      <div>
+                            <p class="text-base font-bold text-gray-900">
+                                카카오톡에서 검진 결과를 받아보실 수 있습니다.
+                            </p>    <p class="text-sm text-gray-600 font-medium mt-0.5">
+
+                               카카오톡에서 이메일 전송이 가능합니다. </br>접수 시 신청해 주세요.
+                            </p>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+
 <!-- 검진동선 알아보기 버튼 -->
 <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
     <button
@@ -167,7 +307,6 @@
     </button>
 </div>
 
-                </div>
             <!-- 일반검진 -->
             <div id="nat-general" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
                 <div class="border-b border-gray-100 pb-3">
@@ -194,27 +333,22 @@
                         <p class="text-base text-gray-800">요단백(신장기능)</p>
                     </div>
 
-                    <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200">
-                        <span class="font-bold text-brand-dark block text-base mb-1">
-<i class="fa-solid fa-x-ray"></i>&nbsp;&nbsp;&nbsp;방사선 검사</span>
-                        <p class="text-base text-gray-800">흉부 X-선 검사</p>
-                    </div>
-
                 
                     <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200 space-y-2">
                         <span class="font-bold text-brand-dark block text-base">
 <i class="fa-solid fa-children"></i>&nbsp;&nbsp;&nbsp;연령별 검사</span>
                         <ul class="text-base text-gray-800 space-y-1.5 list-disc list-inside pl-1">
+                            <li><strong class="text-gray-900">흉부 X선 검사:</strong> <span class="text-sm text-gray-600">50세 이상 및 20~49세 고위험 직업군 대상</span></li>
                             <li><strong class="text-gray-900">이상지질혈증:</strong> <span class="text-sm text-gray-600">(총콜레스테롤, 고밀도, 중성지방, 저밀도)</span> → 
-        <span class="font-bold text-blue-600">남 24세(02년생), </span>
-        <span class="font-bold text-pink-600">여 40세(86년생)</span>부터 4년마다</li>
+        <span class="font-bold text-blue-600">남 24세(2003년생), </span>
+        <span class="font-bold text-pink-600">여 40세(1987년생)</span>부터 4년마다</li>
                             <li><strong class="text-gray-900">B형간염:</strong> 40세 
-<span class="text-sm text-gray-600">(86년생-보균자·면역자 제외)</span> </li>
+<span class="text-sm text-gray-600">(1987년생-보균자·면역자 제외)</span> </li>
                             <li><strong class="text-gray-900">C형간염:</strong> 56세 
-<span class="text-sm text-gray-600">(70년생)</span> </li>
-                            <li><strong class="text-gray-900">폐기능:</strong> 56세(1970년생)·66세(1960년생) 
+<span class="text-sm text-gray-600">(1971년생)</span> </li>
+                            <li><strong class="text-gray-900">폐기능:</strong> 56세(1971년생)·66세(1961년생) 
  </li>
-                            <li><strong class="text-pink-600">골밀도(여성):</strong> 54세(1972년생)·60세(1966년생)·66세(1960년생) 
+                            <li><strong class="text-pink-600">골밀도(여성):</strong> 54세(1973년생)·60세(1967년생)·66세(1961년생) 
   </li>
                             <li><strong class="text-gray-900">정신건강검사(우울증):</strong> 20~34세는 2년마다, 35~39세(1회), 40~49세(1회), 50~59세(1회), 60~69세(1회), 70~79세(1회)</li>
                             <li><strong class="text-gray-900">조기정신증 :</strong> 20~34세, 2년마다 </li>
@@ -247,15 +381,11 @@
                 <div class="space-y-3">
                     <!-- 위암 -->
 <div class="relative overflow-hidden p-4 bg-gray-50 rounded-xl border border-gray-200">
-    <!-- 우측 상단 리본 배지 -->
-    <span class="absolute top-0 right-0 bg-brand-orange text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-sm">
-        40세 이상 남·녀 (2년 주기)
-    </span>
-
-    <div class="flex justify-between items-start mb-2 pr-28">
+    <div class="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <span class="font-bold text-brand-dark text-base">
             <i class="fa-solid fa-check"></i>&nbsp;&nbsp;&nbsp;위암
         </span>
+        <span class="rounded-md px-3 py-1 text-xs font-bold text-white bg-brand-orange">40세 이상 남·녀 (2년 주기)</span>
     </div>
     <p class="text-base text-gray-800 font-medium">일반 내시경검사</p>
     <p class="text-sm text-gray-500 font-bold mt-1.5">※ 수면비 별도</p>
@@ -263,30 +393,24 @@
 
 <!-- 대장암 -->
 <div class="relative overflow-hidden p-4 bg-gray-50 rounded-xl border border-gray-200 mt-4">
-    <span class="absolute top-0 right-0 bg-brand-orange text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-sm">
-        50세 이상 남·녀 (1년 주기)
-    </span>
-
-    <div class="flex justify-between items-start mb-2 pr-28">
+    <div class="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <span class="font-bold text-brand-dark text-base">
             <i class="fa-solid fa-check"></i>&nbsp;&nbsp;&nbsp;대장암
         </span>
+        <span class="rounded-md px-3 py-1 text-xs font-bold text-white bg-brand-orange">50세 이상 남·녀 (1년 주기)</span>
     </div>
     <p class="text-base text-gray-800 font-medium">분변잠혈검사</p>
     <p class="text-sm text-gray-500 font-bold mt-1.5"><strong>※ 분변잠혈반응검사란? </strong>대변속의 혈액성분을 확인하는 검사</p>
-    <p class="text-sm text-gray-500 font-bold mt-1.5">※ 이 검사에서 이상이 있어야 대장 내시경 지원됨 (수면비 별도)</p>
+    <p class="text-sm text-gray-500 font-bold mt-1.5">※ 국가 대장암검진에서는 분변잠혈검사 양성 시 2단계 대장내시경 검사를 받으실 수 있습니다. 수면 비용은 별도입니다.</p>
 </div>
 
 <!-- 간암 -->
 <div class="relative overflow-hidden p-4 bg-gray-50 rounded-xl border border-gray-200 mt-4">
-    <span class="absolute top-0 right-0 bg-brand-orange text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-sm">
-        40세 이상 고위험군 남·녀 (연 2회)
-    </span>
-
-    <div class="flex justify-between items-start mb-2 pr-32">
+    <div class="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <span class="font-bold text-brand-dark text-base">
             <i class="fa-solid fa-check"></i>&nbsp;&nbsp;&nbsp;간암
         </span>
+        <span class="rounded-md px-3 py-1 text-xs font-bold text-white bg-brand-orange">40세 이상 고위험군 남·녀 (연 2회)</span>
     </div>
     <p class="text-base text-gray-800 font-medium">간초음파 + 혈액검사(AFP)</p>
     <p class="text-sm text-gray-500 font-bold mt-1.5"><strong>※ 고위험군이란? </strong>간경변증, C형간염항체 양성, 만성 간질환, B형간염항원 양성 등</p>
@@ -294,14 +418,11 @@
 
 <!-- 자궁경부암 -->
 <div class="relative overflow-hidden p-4 bg-gray-50 rounded-xl border border-gray-200 mt-4">
-    <span class="absolute top-0 right-0 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-sm">
-        20세 이상 여성 (2년 주기)
-    </span>
-
-    <div class="flex justify-between items-start mb-2 pr-28">
+    <div class="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <span class="font-bold text-brand-dark text-base">
             <i class="fa-solid fa-check"></i>&nbsp;&nbsp;&nbsp;자궁경부암
         </span>
+        <span class="rounded-md px-3 py-1 text-xs font-bold text-white bg-pink-600">20세 이상 여성 (2년 주기)</span>
     </div>
     <p class="text-base text-gray-800 font-medium">자궁경부질도말검사</p>
     <p class="text-sm text-gray-500 font-bold mt-1.5">※ 생리 중에는 검사 어려움</p>
@@ -309,121 +430,42 @@
 
 <!-- 유방암 -->
 <div class="relative overflow-hidden p-4 bg-gray-50 rounded-xl border border-gray-200 mt-4">
-    <span class="absolute top-0 right-0 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg shadow-sm">
-        40세 이상 여성 (2년 주기)
-    </span>
-
-    <div class="flex justify-between items-start mb-2 pr-28">
+    <div class="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <span class="font-bold text-brand-dark text-base">
             <i class="fa-solid fa-check"></i>&nbsp;&nbsp;&nbsp;유방암
         </span>
+        <span class="rounded-md px-3 py-1 text-xs font-bold text-white bg-pink-600">40세 이상 여성 (2년 주기)</span>
     </div>
     <p class="text-base text-gray-800 font-medium">유방 X-선 검사</p>
-    <p class="text-sm text-gray-500 font-bold mt-1.5">※ 유방촬영 시 AI 보조 판독 시스템을 활용하여 정밀하게 검사합니다.</p>
+    <p class="text-sm text-gray-500 font-bold mt-1.5">유방촬영 영상 판독에 AI 보조 시스템을 사용합니다.</p>
 </div>              </div>
 
                 <!-- 비용 안내 박스 -->
                 <div class="p-2 bg-brand-gray text-white rounded-xl space-y-3 mt-2">
                     <div>
-                        <span class="font-bold text-base block text-orange-200 mb-0 border-b border-gray-600 pb-0.5">※ 국가암검진 본인부담금 안내</span>
-                        <div class="text-sm text-slate-200 space-y-0.5 font-medium mt-1">
-                            <p>• 위 내시경: 9,490원 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;   • 위 조직검사: 7,840원</p>
-                            <p>• 유방암: 5,280원   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;     • 간암: 13,060원</p>
-                           <p> <br>※ 표시된 본인부담금은 수가 개정에 따라 일부 변동될 수 있습니다.</p>
+                        <span class="font-bold text-base block text-orange-200 border-b border-gray-600">※ 국가암검진 본인부담금 안내</span>
+                        <div class="text-sm text-slate-200 space-y-0.5 font-medium mt-0.5">
+                            <p>• 위 내시경: 9,490원</p>
+                            <p>• 위 조직검사: 7,840원</p>
+                            <p>• 유방암: 5,280원</p>
+                            <p>• 간암: 13,060원</p>
+                           <p class="pt-1">※ 표시된 본인부담금은 수가 개정에 따라 일부 변동될 수 있습니다.</p>
 
                         </div>
                     </div>
                     </div>
                 <div class="p-2 bg-brand-gray text-white rounded-xl space-y-3 mt-2">
                     <div>
-                        <span class="font-bold text-base block text-orange-200 mb-1 border-b border-gray-600 pb-1">※ 수면비 (공단대상)</span>
-                        <div class="text-sm text-slate-200 space-y-0.5 font-medium mt-1.5">
-                            <p>• 위 내시경: 4만원 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  • 대장 내시경: 6만원</p>
-                            <p>• 위 + 대장 내시경: 8만원</p>
+                        <span class="font-bold text-base block text-orange-200 border-b border-gray-600">※ 공단검진 대상자 수면비 (비급여)</span>
+                        <div class="text-sm text-slate-200 space-y-0.5 font-medium mt-0.5">
+                            <p>• 위 내시경 수면비 4만 원</p>
+                            <p>• 대장 내시경 수면비 6만 원</p>
+                            <p>• 위·대장 내시경 수면비 8만 원</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-
-            <!-- 검진 시 주의사항 -->
-            <div id="nat-notice" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
-                <div class="flex items-center gap-2 border-b border-gray-100 pb-3 mb-4">
-                    <i class="fa-solid fa-circle-exclamation text-brand-orange text-xl"></i>
-                    <h2 class="text-lg font-bold text-brand-dark">&nbsp;2026년 검진 시 안내사항</h2>
-                </div>
-                
-                <div class="space-y-3">
-                    <div class="p-2.5 bg-orange-50/70 rounded-xl border border-orange-100 flex items-start gap-3">
-                        <i class="fa-solid fa-circle-check text-brand-orange mt-1 text-base"></i>
-                        <p class="text-base text-brand-dark font-bold">올해는 짝수년 출생자들이 대상자입니다.</p>
-                    </div>
-<div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
-    <!-- 아이콘: FontAwesome 신분증(id-card) 아이콘 -->
-    <i class="fa-solid fa-address-card text-brand-orange mt-1 text-base"></i>
-    <p class="text-base text-gray-800 font-medium">내원 시 <strong>신분증</strong>을 반드시 지참해 주세요.</p>
-</div>
-
-<div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
-    <i class="fa-solid fa-utensils text-brand-orange mt-1 text-base"></i>
-    <div>
-        <p class="text-base text-gray-800 font-medium">
-            8시간 이상 <strong>금식</strong>해서 내원해 주세요.
-        </p>
-        <p class="text-sm text-brand-orange font-medium mt-0.5">
-            ※ <strong>예약 필요 없이</strong> 금식 후 내원하시면 됩니다. 
-        </p>
-    </div>
-</div>
-
-                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
-                        <i class="fa-solid fa-pills text-brand-orange mt-1 text-base"></i>
-                     <div>
-
-<p class="text-base text-gray-800 font-medium">평소 복용 중인 약이 있다면 담당의와 상담하세요.</p>
-
-<p class="text-sm text-brand-orange font-medium mt-0.5">
-    ※ <strong><u>혈압약</strong></u>
-     : 검사 당일 아침 이른 시간에 소량의 물로 복용하시고, 약을 지참하고 오시기 바랍니다.<br>
-    ※ <strong><u>당뇨약/인슐린</strong></u> 
-     : 검진 당일 아침에는 저혈당 위험이 있으므로 복용 및 투여를 금지합니다.<br>
-    ※ <strong><u>항응고제(아스피린 등)</strong></u> 
-        : 내시경 조직검사 가능성이 있는 경우 사전 문의 필수.
-</p>
-
-
-                        </div>
-                    </div>
-
-                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
-                        <i class="fa-solid fa-gem text-brand-orange mt-1 text-base"></i>
-                        <div>
-                            <p class="text-base text-gray-800 font-medium">탈의 시 목걸이는 빼 주세요.</p>
-                            <p class="text-sm text-brand-orange font-medium mt-0.5">※ 분실 시 책임지지 않습니다.</p>
-                        </div>
-                    </div>
-
-                    <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200 flex items-start gap-3">
-                        <i class="fa-solid fa-syringe text-brand-orange mt-1 text-base" aria-hidden="true"></i>
-                        <p class="text-base text-gray-800"><strong>마운자로·위고비 사용 중인 분</strong>은 내시경 검사가 제한될 수 있으므로 내원 전 의료진과 상담해 주세요.</p>
-                    </div>
-
-                <div class="p-2.5 bg-[#FFF5F5] rounded-xl border border-pink-100 flex items-start gap-3">
-    <i class="fa-solid fa-shirt text-pink-700 mt-1 text-base"></i>
-    <p class="text-base text-gray-800 font-medium">
-        여성분은 브래지어도 탈의하시고 가운을 입어 주세요.
-        <span class="block text-sm text-pink-700 font-medium mt-0.5">
-            ※ 스포츠브라, 수유브라도 탈의해 주세요.        </span>
-    </p>
-</div>
-                    <div class="p-2.5 bg-[#FFF5F5] rounded-xl border border-pink-100 flex items-start gap-3">
-                        <i class="fa-solid fa-droplet text-pink-700 mt-1 text-base" aria-hidden="true"></i>
-                        <p class="text-base text-gray-800"><strong>생리 중인 경우</strong> 가급적 생리 종료 3~5일 후 내원해 주세요.</p>
-                    </div>
-                    <div class="p-2.5 bg-[#FFF5F5] rounded-xl border border-pink-100 flex items-start gap-3">
-                        <i class="fa-solid fa-person-pregnant text-pink-700 mt-1 text-base" aria-hidden="true"></i>
-                        <p class="text-base text-gray-800"><strong>임신 중·임신 가능성·수유 중인 분</strong>은 안전을 위해 방사선 및 내시경 검사를 진행하지 않습니다. 검사 전 반드시 말씀해 주세요.</p>
-                    </div>
 
 <!-- 검진동선 팝업 -->
 <div id="checkupRouteModal"
@@ -651,35 +693,12 @@
     </div>
 </div>
 
-
-<!-- 검진결과 카카오톡 안내 -->
-<div class="bg-orange-50 rounded-xl border border-orange-200 p-3.5 flex items-center gap-3 shadow-sm">
-
-    <img 
-        src="https://cdn.simpleicons.org/kakaotalk/FFCD00"
-        alt="카카오톡"
-        class="w-8 h-8 flex-shrink-0"
-    >
-
-  <div>
-        <p class="text-base font-bold text-gray-900">
-            카카오톡으로 검진결과 받아보세요! 
-        </p>    <p class="text-sm text-gray-600 font-medium mt-0.5">
-
-           카카오톡에서 이메일 전송이 가능합니다. </br>접수 시 신청해 주세요.
-        </p>
-    </div> 
-
-
-
-</div>
-
         </section>
 
         <!-- 3. 종합검진 안내 페이지 -->
         <section id="page-total" class="page-content hidden space-y-4">
 <!-- 고정 하단/서브 바 네비게이션 -->
-<div class="sticky top-[101px] z-30 bg-gray-100 py-2 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
+<div class="section-nav sticky z-30 bg-gray-100 -mt-4 py-1 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
     <button onclick="scrollToSection('tot-stomach')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">위 종합검진</button>
     <button onclick="scrollToSection('tot-stomachcolon')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">위·대장 종합검진</button>
 </div>
@@ -689,20 +708,32 @@
     </span>
     <div>
         <p class="text-base font-bold text-gray-900">종합검진 안내</p>
-        <p class="mt-1 text-sm text-gray-700">위 종합검진과 위·대장 종합검진 중 원하시는 프로그램을 선택하실 수 있습니다. 종합검진은 별도 비용이 있으며, 검사 구성과 비용은 아래에서 확인해 주세요.</p>
+        <p class="mt-1 text-sm text-gray-700">위 종합검진과 위·대장 종합검진 중 원하시는 프로그램을 선택하실 수 있습니다. 종합검진의 검사 구성과 비용은 아래에서 확인해 주세요.</p>
     </div>
 </div>
 <!-- 종합검진 전체 -->
 <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
 
+        <div>
+<a href="tel:031-631-9145"
+   onclick="return checkBusinessHours();"
+   class="bg-brand-orange hover:bg-orange-600 text-white text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
+    <i class="fa-solid fa-phone"></i> 종합검진 예약 전화하기 
+</a>
+<button type="button" data-open-screening-sms
+        class="mt-2 w-full bg-orange-50 border border-orange-700 text-orange-800 text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
+    <i class="fa-solid fa-comment-sms" aria-hidden="true"></i> 종합검진 예약 문자 보내기
+</button>
+        </div>
+
 <!-- 위 종합검진 -->
 <div id="tot-stomach" class="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-3">
 
-    <div class="bg-brand-gray text-white p-4 rounded-xl flex justify-between items-center shadow-sm">
+    <div class="bg-brand-gray text-white px-4 py-3 rounded-xl flex flex-col items-start gap-0 shadow-sm">
         <h2 class="text-lg font-bold flex items-center gap-2">
             위 종합검진
         </h2>
-        <span class="text-base font-extrabold text-orange-300">남 39만 / 여 43만</span>
+        <span class="text-base font-extrabold text-orange-300 self-end text-right">남 39만 / 여 43만</span>
     </div>
 
         <div class="space-y-3">
@@ -978,45 +1009,49 @@
     <!-- 위·대장 종합검진 -->
     <div id="tot-stomachcolon" class="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-3">
 
-        <div class="bg-brand-gray text-white p-4 rounded-xl flex justify-between items-center shadow-sm">
+        <div class="bg-brand-gray text-white px-4 py-3 rounded-xl flex flex-col items-start gap-0 shadow-sm">
             <h2 class="text-lg font-bold">위 · 대장 종합검진</h2>
-            <span class="text-base font-extrabold text-orange-300">남 50만 / 여 54만</span>
+            <span class="text-base font-extrabold text-orange-300 self-end text-right">남 50만 / 여 54만</span>
         </div>
 
         <div class="p-4 bg-white rounded-xl border border-gray-200 text-center">
             <p class="font-bold text-brand-dark text-lg">
-                위 종합검진 +     <i class="fa-solid fa-star text-yellow-500" aria-hidden="true"></i> <span class="font-bold text-green-600 underline decoration-2 underline-offset-2">대장 내시경</span>
+                위 종합검진<br><span class="inline-block text-3xl leading-none text-orange-700">+</span><br><i class="fa-solid fa-star text-yellow-500" aria-hidden="true"></i> <span class="font-bold text-green-600 underline decoration-2 underline-offset-2">대장 내시경</span>
                 <span class="text-brand-green text-sm font-semibold">(수면)</span> 
             </p>
+            <button type="button" onclick="showPage('endoscopy', 'endo-colon')"
+                    class="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">
+                대장내시경이 필요한 경우 <i class="fa-solid fa-arrow-right ml-1" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 
 
     <!-- 검진 관련 안내 -->
     <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-2">
-        <p class="font-medium text-base text-gray-800"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>&nbsp;&nbsp;위 종합검진은 예약 가능 · 조건 충족 시 당일 검진 가능</p>
+        <p class="font-medium text-base text-gray-800"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i>&nbsp;&nbsp;위 종합검진은 <strong>예약이 원칙</strong>이나 조건 충족 시 당일 검진이 가능할 수 있습니다.</p>
         <p class="font-medium text-base text-gray-800">
-<i class="fa-solid fa-calendar-days"></i>&nbsp;&nbsp;위 · 대장 종합검진은 내원 후 상담을 거쳐 예약이 진행됩니다.
+<i class="fa-solid fa-calendar-days"></i>&nbsp;&nbsp;위 · <strong>대장</strong> 종합검진은 예약 후 사전 문진 및 상담을 위해 <strong>내원이 필요</strong>합니다.
         </p>
         <p class="font-medium text-base text-gray-800">
-<i class="fa-regular fa-credit-card"></i> &nbsp;&nbsp;내시경 시 헬리코박터검사, 조직검사, 용종절제술 시 추가 비용 (접수에 문의)
+            <i class="fa-solid fa-droplet" aria-hidden="true"></i>&nbsp;&nbsp;생리 중인 여성분은 가급적 <strong>생리 종료 3~5일 후</strong> 내원해 주세요.
         </p>
-  <p class="font-medium text-base text-gray-800">
-<i class="fa-solid fa-square-poll-horizontal"></i>&nbsp;&nbsp;종검 후 결과 상담은 평일 오후 2시~4시 사이 방문   
+        <p class="font-medium text-base text-gray-800">
+<i class="fa-regular fa-credit-card"></i> &nbsp;&nbsp;내시경 중 헬리코박터 검사, 조직검사 또는 용종절제술을 시행하는 경우 <strong>추가 비용</strong>이 있습니다.
         </p>
 
      </div>
-        <div class="pt-2">
-<a href="tel:031-631-9145"
-   onclick="return checkBusinessHours();"
-   class="bg-brand-orange hover:bg-orange-600 text-white text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
-    <i class="fa-solid fa-phone"></i> 종합검진 예약 전화하기 
-</a>
-<button type="button" id="open-screening-sms"
-        class="mt-2 w-full bg-green-600 hover:bg-green-700 text-white text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
-    <i class="fa-solid fa-comment-sms" aria-hidden="true"></i> 종합검진 예약 문자 보내기
-</button>
-        </div>
+
+    <div>
+        <a href="tel:031-631-9145" onclick="return checkBusinessHours();"
+           class="bg-brand-orange hover:bg-orange-600 text-white text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-phone" aria-hidden="true"></i> 종합검진 예약 전화하기
+        </a>
+        <button type="button" data-open-screening-sms
+                class="mt-2 w-full bg-orange-50 border border-orange-700 text-orange-800 text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-comment-sms" aria-hidden="true"></i> 종합검진 예약 문자 보내기
+        </button>
+    </div>
 
 
    
@@ -1029,7 +1064,7 @@
 <section id="page-custom" class="page-content hidden space-y-4">
 
     <!-- 고정 하단/서브 바 네비게이션: 표시 순서와 실제 카드 순서 동일 -->
-    <div class="sticky top-[101px] z-30 bg-gray-100 py-2 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
+    <div class="section-nav sticky z-30 bg-gray-100 -mt-4 py-1 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
         <button onclick="scrollToSection('cus-blood')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">혈액종검</button>
         <button onclick="scrollToSection('cus-us')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">초음파</button>
         <button onclick="scrollToSection('cus-woman')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">여성검진</button>
@@ -1042,8 +1077,9 @@
             <i class="fa-solid fa-plus"></i>
         </span>
         <div>
-            <p class="text-base font-bold text-gray-900">국가건강검진에 더하면 좋은 검진</p>
-            <p class="mt-1 text-sm text-gray-700">원하시는 분만 추가할 수 있는 선택검사이며, 검사별 비용은 아래에 표시되어 있습니다.</p>
+            <p class="text-base font-bold text-gray-900">국가건강검진에 추가할 수 있는 선택검사</p>
+            <p class="mt-1 text-sm text-gray-700">원하시는 분은 검사를 추가하실 수 있습니다. 아래 금액은 검진 목적으로 받는 선택검사의 <strong>비급여 비용</strong>입니다.</p>
+            <p class="mt-1 text-sm text-gray-700">증상이 있어 검사를 고려 중이라면 <strong>의료진과 상담</strong>해 주세요. 건강보험 적용 여부와 본인부담금은 진료 후 검사 항목과 건강보험 기준에 따라 안내해 드립니다.</p>
         </div>
     </div>
 
@@ -1115,7 +1151,6 @@
                             <li>신장결석, 신장낭종 등 신장의 이상</li>
                             <li>복부 장기의 종괴 및 구조적 이상</li>
                         </ul>
-                        <p class="font-bold mt-2"><br>※ 건강보험 급여 적용 안내 <br>증상·과거력에 따라 진료의 판단하에 급여 적용이 가능하며, 접수 시 상담 부탁드립니다.</p>
                         <p class="font-bold mt-2"><br>※ 검사 전 8시간 이상의 금식이 필요합니다.</p>
                     </div>
                 </details>
@@ -1232,8 +1267,6 @@
                             <li>심장 구조의 이상</li>
                             <li>심장 내 혈류 이상</li>
                         </ul>
-                        <p class="font-bold mt-2"><br>※ 건강보험 급여 적용 안내 
-                        <br>증상·과거력에 따라 진료의 판단하에 급여 적용이 가능하며, 접수 시 상담 부탁드립니다.</p>
                     </div>
                 </details>
             </div>
@@ -1263,8 +1296,6 @@
                             <li>유관의 이상</li>
                             <li>겨드랑이 림프절 이상</li>
                         </ul>
-                        <p class="font-bold mt-2"><br>※ 건강보험 급여 적용 안내 
-                        <br>증상·과거력에 따라 진료의 판단하에 급여 적용이 가능하며, 접수 시 상담 부탁드립니다.</p>
                     </div>
                 </details>
             </div>
@@ -1297,8 +1328,6 @@
                             <li>난소낭종</li>
                             <li>난소의 종괴 등 구조적 이상</li>
                         </ul>
-                        <p class="font-bold mt-2"><br>※ 건강보험 급여 적용 안내 
-                        <br>증상·과거력에 따라 진료의 판단하에 급여 적용이 가능하며, 접수 시 상담 부탁드립니다.</p>
                     </div>
                 </details>
             </div>
@@ -1550,8 +1579,8 @@
         <!-- 5. 내시경 상세 안내 페이지 (새로 구성된 상단 메뉴 및 이미지 내용 반영) -->
         <section id="page-endoscopy" class="page-content hidden space-y-6">
             
-            <!-- 상단 고정 내시경 메뉴바 (위 내시경, 대장 내시경, 헬리코박터 순) -->
-            <div class="sticky top-[101px] z-30 bg-gray-100 py-2 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
+            <!-- 상단 고정 내시경 메뉴바 (위 내시경, 대장 내시경, 헬리코박터, 의료진 스케줄 순) -->
+            <div class="section-nav sticky z-30 bg-gray-100 -mt-4 py-1 -mx-4 px-4 overflow-x-auto hide-scrollbar flex gap-2 border-b border-gray-200 shadow-sm">
                 <button onclick="scrollToSection('endo-stomach')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">위 내시경</button>
                 <button onclick="scrollToSection('endo-colon')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">대장 내시경</button>
                 <button onclick="scrollToSection('endo-helicobacter')" class="px-4 py-2.5 bg-brand-gray text-white text-sm font-bold rounded-full whitespace-nowrap flex-shrink-0 shadow-sm hover:bg-brand-orange transition">헬리코박터균</button>
@@ -1562,14 +1591,13 @@
 
                 <div class="p-3.5 bg-orange-50 rounded-xl border border-gray-200 space-y-2 text-sm text-gray-800 font-medium">
  <div class="bg-orange-500 text-white p-2 rounded-xl flex justify-between items-center shadow-sm">
-                    <h2 class="text-lg font-bold flex items-center gap-2">  💡 양정분 내시경실은?
+                    <h2 class="text-lg font-bold flex items-center gap-2">  <i class="fa-solid fa-lightbulb fa-fw" aria-hidden="true"></i> 양정분 내시경실은?
                     </h2>
                 </div>      
                     <p>• 감염예방과 안전을 위한 <strong>철저한 소독 시행</strong></p>
                     <p>• 조직검사 및 용종 절제 시 <strong>일회용 기구 사용</strong></p>
-                    <p>• 소화기 내시경 전문의가 검사 후 진료</p>
-                    <p>• 위염, 헬리코박터 등 당일 처방 가능</p>
-                    <p>• 대장용종 발견 시 당일 절제 가능 (추가 비용)</p>
+                    <p>• 검사 후 <strong>담당 의료진과 결과</strong>를 상담하실 수 있습니다.</p>
+                    <p>• 검사 결과와 의료진 판단에 따라 <strong>당일 처방</strong> 또는 <strong>용종 절제</strong>가 가능할 수 있습니다. <strong>용종 절제</strong> 시 추가 비용이 발생할 수 있습니다.</p>
   
     </div>
 
@@ -1577,11 +1605,11 @@
 
             <!-- 1. 위 내시경 섹션 ( 이미지 기반) -->
             <div id="endo-stomach" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
-                <div class="bg-brand-gray text-white p-4 rounded-xl flex justify-between items-center shadow-sm">
+                <div class="bg-brand-gray text-white px-4 py-3 rounded-xl flex flex-col items-start gap-0 shadow-sm">
                     <h2 class="text-lg font-bold flex items-center gap-2">
                         <i class="fa-solid fa-laptop-medical"></i> 위 내시경
                     </h2>
-                    <span class="text-xs text-orange-200 font-semibold">식도, 위, 십이지장을 관찰</span>
+                    <span class="text-[10pt] text-orange-200 font-semibold self-end text-right">식도, 위, 십이지장을 관찰</span>
                 </div>
 
                 <!-- 위 내시경이 필요한 경우 -->
@@ -1601,7 +1629,7 @@
                     <span class="font-bold text-brand-dark block text-base mb-1">
                         <i class="fa-solid fa-triangle-exclamation text-brand-orange"></i> 검사 전 직원에게 말씀해 주세요.
                     </span>
-                        <div class="p-2.5 bg-white rounded-lg border border-orange-200">🦷 <strong>틀니</strong> 하신 분 <br>💊 <strong>복용 중인 약물</strong>이 있는 분<br> ⚠️ 치아 치료 중, <strong>흔들리는 치아</strong><br> ❤️ <strong>심장질환</strong> 있는 분 <br> 👶 임신가능성 있거나, 산모</div>
+                        <div class="p-2.5 bg-white rounded-lg border border-orange-200"><i class="fa-solid fa-tooth fa-fw" aria-hidden="true"></i> <strong>틀니</strong> 하신 분 <br><i class="fa-solid fa-pills fa-fw" aria-hidden="true"></i> <strong>복용 중인 약물</strong>이 있는 분<br> <i class="fa-solid fa-triangle-exclamation fa-fw" aria-hidden="true"></i> 치아 치료 중, <strong>흔들리는 치아</strong><br> <i class="fa-solid fa-heart-circle-bolt fa-fw" aria-hidden="true"></i> <strong>심장질환</strong> 있는 분 <br> <i class="fa-solid fa-person-pregnant fa-fw" aria-hidden="true"></i> 임신가능성 있거나, 산모</div>
 
                 </div>
 
@@ -1620,11 +1648,11 @@
 
             <!-- 2. 대장 내시경 섹션 ( 이미지 기반) -->
             <div id="endo-colon" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
-                <div class="bg-brand-gray text-white p-4 rounded-xl flex justify-between items-center shadow-sm">
+                <div class="bg-brand-gray text-white px-4 py-3 rounded-xl flex flex-col items-start gap-0 shadow-sm">
                     <h2 class="text-lg font-bold flex items-center gap-2">
                         <i class="fa-solid fa-notes-medical"></i> 대장 내시경
                     </h2>
-                    <span class="text-xs text-orange-200 font-semibold">대장의 염증·용종·종양 검사</span>
+                    <span class="text-[10pt] text-orange-200 font-semibold self-end text-right">대장의 염증·용종·종양 검사</span>
                 </div>
 
 
@@ -1646,9 +1674,9 @@
                 <div class="p-3.5 bg-orange-50/70 rounded-xl border border-orange-100 space-y-2">
                     <span class="font-bold text-brand-dark block text-base mb-1">
                         <i class="fa-solid fa-triangle-exclamation text-brand-orange"></i> 검사 전 주의사항                    </span>
-                        <div class="p-2.5 bg-white rounded-lg border border-orange-200"> <strong>💊 약물 복용자:</strong> 아스피린, 항응고제, 당뇨, 항경련제 등 사전 상의 필수 <br>
-                        <strong>🍚 식사 조절:</strong> 검사 4일 전부터 식사 조절 필수<br>
-                        <strong>✂️ 용종 절제:</strong> 대장 용종 발견 시 당일 용종절제 가능 (추가 비용)</div>
+                        <div class="p-2.5 bg-white rounded-lg border border-orange-200"> <strong><i class="fa-solid fa-pills fa-fw" aria-hidden="true"></i> 약물 복용자:</strong> 아스피린, 항응고제, 당뇨, 항경련제 등 사전 상의 필수 <br>
+                        <strong><i class="fa-solid fa-bowl-rice fa-fw" aria-hidden="true"></i> 식사 조절:</strong> 검사 4일 전부터 식사 조절 필수<br>
+                        <strong><i class="fa-solid fa-scissors fa-fw" aria-hidden="true"></i> 용종 절제:</strong> 검사 결과와 의료진 판단에 따라 당일 용종 절제가 가능할 수 있습니다. 용종 절제 시 추가 비용이 발생할 수 있습니다.</div>
 
                 </div>
 
@@ -1664,8 +1692,14 @@
                     </ul>
                 </div>
                       <p class="text-sm text-gray-600 font-medium mt-2">
-    <strong class="text-gray-700">※ 대장 내시경 예약 안내:</strong> 내원 후 전문 의료진과 상담을 거쳐 예약이 진행됩니다.
-</p></div>
+    <strong class="text-gray-700">※ 대장 내시경 예약 안내:</strong> 대장내시경은 사전 문진 및 상담을 위한 내원이 필수이며, <strong>예약 후 방문</strong>하거나 <strong>내원 상담 후</strong> 일정을 잡으실 수 있습니다.
+</p>
+<a href="tel:031-631-9145"
+   onclick="return checkBusinessHours();"
+   class="bg-brand-orange hover:bg-orange-600 text-white text-base font-semibold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5">
+    <i class="fa-solid fa-phone"></i> 대장 내시경 예약하기 
+</a>
+</div>
 
             <!-- 3. 헬리코박터균 섹션 ( 이미지 기반) -->
             <div id="endo-helicobacter" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-4">
@@ -1687,13 +1721,13 @@
     <!-- 진단 -->
 <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-sm text-gray-800">
     <strong class="text-brand-orange font-bold mr-1.5">진단:</strong>
-    내시경이나 혈액검사 등<br> (특히 위 내시경이 정확!)
+    내시경이나 혈액검사 등<br> (검사 방법은 진료 시 안내해 드립니다.)
 </div>
 
     <!-- 치료 -->
 <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-sm text-gray-800">
     <strong class="text-brand-orange font-bold mr-1.5">치료:</strong>
-    약물치료 1~2주<br> (첫 치료로 70% 정도 균 제거됨)
+    약물치료 1~2주
 </div>
 
                 <div class="p-3 bg-orange-50 rounded-xl border border-orange-200 text-center">
@@ -1704,8 +1738,7 @@
             </div>
             </div>
 
-
-            <!-- 4. 의료진 스케줄 -->
+            <!-- 의료진 스케줄 -->
             <div id="endo-schedule" class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm space-y-5">
                 <div class="border-b border-gray-100 pb-3">
                     <h2 class="text-lg font-bold text-brand-dark">의료진 스케줄</h2>
@@ -1775,10 +1808,22 @@
                 </div>
 
             </div>
-
-
         </section>
     </main>
+
+    <button type="button" onclick="window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });"
+            aria-label="맨 위로"
+            class="fixed z-40 grid h-12 w-12 place-items-center rounded-full border border-gray-200 bg-white text-xl text-brand-dark shadow-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+            style="right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <a href="tel:01042328058"
+       aria-label="양정분 검진센터에 전화 걸기"
+       class="fixed z-40 grid h-12 w-12 place-items-center rounded-full bg-brand-orange text-xl text-white shadow-lg hover:bg-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+       style="right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+    </a>
     
 <!-- 하단 푸터 (정보 & 지도 및 전화 연동 & 문의 시간) -->
 <footer class="max-w-md mx-auto mt-8 px-4">
@@ -1791,8 +1836,10 @@
                 <span class="font-bold text-brand-dark flex items-center gap-1.5 mb-1">
                     <i class="fa-solid fa-clock text-brand-orange"></i> 문의 시간 안내
                 </span>
-                <p class="text-gray-700">평일&nbsp;: 08:00~17:00&nbsp;&nbsp; (※ 점심시간: 13:00~14:00)</p>
-                <p class="text-gray-700">토요일&nbsp;: 08:00~12:00 &nbsp;&nbsp;&nbsp;(일요일, 공휴일 휴무)</p>
+                <p class="text-gray-700"><strong>평일: 오전8시~오후5시</strong><span class="inline-block">(검진은 오후 4시 마감)</span></p>
+                <p class="text-gray-700">(※ 점심시간: 오후 1시~2시)</p>
+                <p class="text-gray-700"><strong>토요일: 오전8시~정오12시</strong> <span class="inline-block">(검진은 오전11시 마감)</span></p>
+                <p class="text-gray-700">(일요일, 공휴일 휴무. 5월 1일 노동절은 토요일 운영시간 적용)</p>
             </div>
 
             <!-- 병원 주소 & 길찾기 버튼 박스 -->
@@ -1803,7 +1850,7 @@
                     <i class="fa-solid fa-location-dot text-emerald-600 text-lg shrink-0 mt-0.5"></i>
                     <div class="min-w-0">
                         <span class="font-bold text-brand-dark block text-xs mb-0.5">병원 주소</span>
-                        <span class="text-gray-800 text-xs block leading-relaxed">경기도 이천시 이섭대천로 1186</span>
+                        <span class="text-gray-800 text-[10pt] block leading-relaxed">경기도 이천시 이섭대천로 1186</span>
                     </div>
                 </div>
                 
@@ -1865,6 +1912,14 @@
             </div>
             <span class="text-xs text-blue-600 font-medium group-hover:underline">상세보기 &gt;</span>
         </button>
+
+        <div>
+            <button type="button" id="share-checkup-site"
+                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-[#FEE500] bg-[#FEE500] px-4 py-3 font-bold text-[#3C1E1E] hover:bg-[#F4D900]">
+                <i class="fa-solid fa-comment" aria-hidden="true"></i> 카카오톡 공유
+            </button>
+            <p id="share-checkup-status" class="mt-1 text-sm text-gray-700" role="status" hidden></p>
+        </div>
 
     </div>
 </footer>
@@ -2154,7 +2209,7 @@ function closeCheckupRoute() {
 
     <script>
         // 페이지 전환 함수 (선택된 탭에 주황색 배경 적용)
-        function showPage(pageId) {
+        function showPage(pageId, sectionId) {
             const pages = document.querySelectorAll('.page-content');
             pages.forEach(page => page.classList.add('hidden'));
 
@@ -2174,7 +2229,11 @@ function closeCheckupRoute() {
                 activeTab.style.backgroundColor = '#ff6600';
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (sectionId) {
+                scrollToSection(sectionId);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         // 초기 실행 시 홈 탭 기본 활성화 상태 반영
@@ -2183,11 +2242,20 @@ function closeCheckupRoute() {
             // 기본 상태 설정
         });
 
+        const siteHeader = document.querySelector('body > header');
+        const updateHeaderHeight = () => {
+            document.documentElement.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
+        };
+        updateHeaderHeight();
+        new ResizeObserver(updateHeaderHeight).observe(siteHeader);
+
         // 스크롤 이동 함수 (내부 서브 바 클릭 시)
         function scrollToSection(sectionId) {
             const el = document.getElementById(sectionId);
             if (el) {
-                const headerOffset = 135;
+                const headerHeight = document.querySelector('body > header').offsetHeight;
+                const navigationHeight = el.closest('.page-content')?.querySelector('.section-nav')?.offsetHeight ?? 0;
+                const headerOffset = headerHeight + navigationHeight + 8;
                 const elementPosition = el.getBoundingClientRect().top;
                 const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -2222,12 +2290,12 @@ function toggleBloodTest(id, button) {
 
 
 <script>
-  // 공휴일 목록 (2026년 남은 공휴일 + 2027년 전체 공휴일 및 대체공휴일)
+  // 2027년 센터 공휴일 휴무일 (우주항공청 월력요항 기준, 5월 1일 토요일 운영)
   const holidays = [
-    "2026-12-25", // 성탄절
     "2027-01-01", // 신정
     "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", // 설날 연휴
     "2027-03-01", // 삼일절
+    "2027-05-03", // 노동절 대체공휴일
     "2027-05-05", // 어린이날
     "2027-05-13", // 부처님오신날
     "2027-06-06", // 현충일
@@ -2295,7 +2363,7 @@ function toggleBloodTest(id, button) {
         }
       }
 
-      alert(`${reason}\n\n[문의안내시간]\n- 평일: 08:00 ~ 17:00\n- 토요일: 08:00 ~ 12:00\n- 일요일, 공휴일 휴무`);
+      alert(`${reason}\n\n[문의안내시간]\n- 평일: 08:00 ~ 17:00\n- 토요일: 08:00 ~ 12:00\n- 일요일, 공휴일 휴무 (5월 1일 노동절 제외)`);
       
       return false; // 전화 연결 차단
     }
@@ -2308,7 +2376,8 @@ function toggleBloodTest(id, button) {
     
 
 <dialog id="screening-sms-dialog" aria-labelledby="screening-sms-title"
-        class="m-auto w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/50">
+        class="m-auto w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-hidden open:flex open:flex-col rounded-xl bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/50">
+    <div class="min-h-0 overflow-y-auto">
     <div class="flex items-center justify-between gap-4">
         <h2 id="screening-sms-title" class="text-lg font-bold">종합검진 예약 문자</h2>
         <button type="button" id="close-screening-sms" class="rounded px-2 py-1 text-sm text-gray-700">닫기</button>
@@ -2317,9 +2386,16 @@ function toggleBloodTest(id, button) {
         <i class="fa-solid fa-circle-info mt-0.5 text-orange-700" aria-hidden="true"></i>
         <p class="text-sm leading-relaxed text-gray-800">
             문자 앱에서 내용을 확인한 뒤 전송해 주세요.<br>
-            <strong class="text-orange-900">직원이 확인한 후 전화드려요.</strong>
+            <strong class="text-orange-900">직원이 확인 후 전화드려요.</strong>
+            <strong class="mt-2 block text-orange-900">※ 복용 중인 약이 있는 경우(아스피린, 마운자로 등) 내원하시거나 전화 상담 시 말씀해 주세요.</strong>
         </p>
     </div>
+    <details class="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+        <summary class="cursor-pointer font-semibold">예약 문자 개인정보 처리 안내</summary>
+        <p class="mt-2">예약 상담과 회신을 위해 이름, 생년월일, 발신 전화번호를 확인합니다. 희망 날짜, 검진 종류, 요청사항, 소속 기관은 입력하신 경우 문자에 포함됩니다.</p>
+        <p class="mt-2">입력 내용은 문자 초안으로 작성됩니다. 문자 앱에서 직접 전송하면 검진센터가 내용을 받습니다. 요청사항에는 주민등록번호나 상세한 건강정보를 적지 말아 주세요.</p>
+        <p class="mt-2">개인정보 처리 및 삭제에 관한 문의는 검진센터로 연락해 주세요. <a href="tel:031-631-9145" class="font-semibold underline">031-631-9145</a></p>
+    </details>
     <form id="screening-sms-form" class="mt-4 grid gap-3">
         <label class="grid gap-1 text-sm font-semibold">
             이름 (필수)
@@ -2331,7 +2407,7 @@ function toggleBloodTest(id, button) {
             <input name="birthDate" type="text" placeholder="예 19700101" required
                    class="w-full min-w-0 rounded-lg border border-gray-400 px-3 py-2 text-base font-normal">
         </label>
-        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+        <div class="screening-date-row grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
             <label class="block min-w-0 text-sm font-semibold">
                 희망 날짜 (선택)
                 <input name="preferredDate" type="date"
@@ -2359,7 +2435,7 @@ function toggleBloodTest(id, button) {
                    aria-label="회사 또는 기관명" aria-describedby="screening-organization-help"
                    class="mt-2 w-full min-w-0 rounded-lg border border-gray-400 px-3 py-2 text-base font-normal">
         </fieldset>
-        <button type="submit" class="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700">SMS 보내기<span class="block text-sm font-medium">(문자 앱에서 꼭 전송 버튼 눌러주세요.)</span></button>
+        <button type="submit" class="rounded-lg bg-brand-orange px-4 py-2 font-semibold text-white hover:bg-orange-600">SMS 보내기<span class="block text-sm font-medium">(문자 앱에서 꼭 전송 버튼 눌러주세요.)</span></button>
     </form>
     <p id="screening-sms-handoff" role="status" class="mt-2 text-sm text-gray-600"></p>
     <details id="screening-sms-fallback" hidden class="mt-3 border-t pt-3">
@@ -2372,6 +2448,11 @@ function toggleBloodTest(id, button) {
         <button type="button" id="copy-screening-sms" class="mt-1 rounded-lg border border-gray-400 px-3 py-1.5 text-sm">내용 복사</button>
         <p id="screening-sms-status" role="status" class="mt-1 text-sm text-gray-600"></p>
     </details>
+    </div>
+    <button type="button" id="close-screening-sms-bottom"
+            class="mt-3 w-full shrink-0 rounded-xl bg-gray-100 py-3 font-bold text-gray-700 transition hover:bg-gray-200">
+        닫기
+    </button>
 </dialog>
 <script id="screening-sms-script">
     (() => {
@@ -2389,10 +2470,11 @@ function toggleBloodTest(id, button) {
         const status = document.getElementById('screening-sms-status');
         const recipient = '010-4232-8058';
 
-        document.getElementById('open-screening-sms').addEventListener('click', () => {
-            dialog.showModal();
+        document.querySelectorAll('[data-open-screening-sms]').forEach(button => {
+            button.addEventListener('click', () => dialog.showModal());
         });
         document.getElementById('close-screening-sms').addEventListener('click', () => dialog.close());
+        document.getElementById('close-screening-sms-bottom').addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', () => {
             form.reset();
             preferredDate.disabled = consultation.checked;
@@ -2403,14 +2485,27 @@ function toggleBloodTest(id, button) {
             message.value = '';
             status.textContent = '';
         });
-        name.addEventListener('input', () => name.setCustomValidity(''));
+        const birthDate = form.elements.namedItem('birthDate');
+        const requiredFields = [
+            [name, '이름을 입력하세요.'],
+            [birthDate, '생년월일을 입력하세요.']
+        ];
+        requiredFields.forEach(([field, prompt]) => {
+            field.addEventListener('invalid', () => {
+                if (field.validity.valueMissing) field.setCustomValidity(prompt);
+            });
+            field.addEventListener('input', () => field.setCustomValidity(''));
+        });
+        form.addEventListener('reset', () => {
+            requiredFields.forEach(([field]) => field.setCustomValidity(''));
+        });
 
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             const data = new FormData(form);
             const patientName = data.get('patientName').trim();
             if (!patientName) {
-                name.setCustomValidity('이름을 입력해 주세요.');
+                name.setCustomValidity('이름을 입력하세요.');
                 name.reportValidity();
                 return;
             }
@@ -2457,26 +2552,26 @@ function toggleBloodTest(id, button) {
 <dialog id="checkup-guide" aria-labelledby="checkup-guide-title"
         class="m-auto w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-hidden open:flex open:flex-col rounded-xl bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/50">
     <div class="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 pb-3">
-        <h2 id="checkup-guide-title" class="text-lg font-bold text-brand-dark">2026년 내 검진 알아보기</h2>
+        <h2 id="checkup-guide-title" class="text-lg font-bold text-brand-dark">2027년 내 검진 알아보기</h2>
         <button type="button" id="close-checkup-guide"
                 class="shrink-0 text-2xl font-bold leading-none text-gray-400 hover:text-gray-600" aria-label="닫기">&times;</button>
     </div>
     <div class="min-h-0 overflow-y-auto">
-        <form id="checkup-guide-form" class="mt-4 space-y-3">
+        <form id="checkup-guide-form" class="mt-3 space-y-3">
             <label class="block text-sm font-semibold">
                 출생연도
                 <input id="checkup-birth-year" type="text" inputmode="numeric" pattern="[0-9]{4}"
-                       maxlength="4" placeholder="예 1974" title="출생연도 네 자리를 입력해 주세요." required
+                       maxlength="4" placeholder="예 1971" title="출생연도 네 자리를 입력해 주세요." required
                        class="mt-1 w-full rounded-lg border border-gray-400 px-3 py-2 text-base font-normal">
             </label>
             <fieldset>
                 <legend class="text-sm font-semibold">성별</legend>
                 <div class="mt-1 grid grid-cols-2 gap-2">
                     <label class="flex items-center gap-2 rounded-lg border border-gray-400 px-3 py-2 text-base">
-                        <input type="radio" name="checkup-sex" value="female" required class="h-4 w-4 accent-orange-600"> 여성
+                        <input type="radio" name="checkup-sex" value="male" required class="h-4 w-4 accent-orange-600"> 남성
                     </label>
                     <label class="flex items-center gap-2 rounded-lg border border-gray-400 px-3 py-2 text-base">
-                        <input type="radio" name="checkup-sex" value="male" class="h-4 w-4 accent-orange-600"> 남성
+                        <input type="radio" name="checkup-sex" value="female" class="h-4 w-4 accent-orange-600"> 여성
                     </label>
                 </div>
             </fieldset>
@@ -2486,6 +2581,11 @@ function toggleBloodTest(id, button) {
         <p class="mt-4 text-sm text-gray-600"><strong>출생연도와 성별로 보는 간편 안내예요.</strong> 최종 대상 항목은 국민건강보험공단에서 본인 인증 후 확인해 주세요.</p>
         <a href="https://www.nhis.or.kr/nhis/index.do" target="_blank" rel="noopener"
            class="mt-2 inline-block text-sm font-semibold text-orange-800 underline">국민건강보험공단에서 대상 확인</a>
+        <div class="mt-4 rounded-xl border border-orange-200 bg-orange-50 px-3 py-3 text-sm leading-relaxed text-gray-800">
+            <h3 class="font-bold text-gray-900">작년에 국가건강검진을 못 받으셨나요?</h3>
+            <p class="mt-1">작년 국가건강검진 대상이었지만 받지 못하셨다면, <strong>전년도 미수검자 추가 신청</strong>을 통해 올해 검진을 받으실 수 있습니다. <strong><a href="https://www.nhis.or.kr/" target="_blank" rel="noopener noreferrer" class="text-orange-800 underline">국민건강보험공단 홈페이지</a> 또는 고객센터(<a href="tel:15771000" class="text-orange-800 underline">1577-1000</a>)</strong>에서 신청해 주세요.</p>
+            <p class="mt-1">※ 직장가입자의 일반건강검진 추가 등록은 회사 검진 담당자에게 문의해 주세요.</p>
+        </div>
         <button type="button" id="close-checkup-guide-bottom"
                 class="mt-4 w-full py-3 bg-gray-100 text-gray-700 rounded-xl font-bold hover:bg-gray-200 transition">
             닫기
@@ -2494,13 +2594,28 @@ function toggleBloodTest(id, button) {
 </dialog>
 <script id="checkup-guide-script">
     (() => {
-        const screeningYear = 2026;
+        const screeningYear = 2027;
         const dialog = document.getElementById('checkup-guide');
         const form = document.getElementById('checkup-guide-form');
         const input = document.getElementById('checkup-birth-year');
         const result = document.getElementById('checkup-guide-result');
+        const requiredSexOption = form.querySelector('input[name="checkup-sex"][required]');
 
-        document.getElementById('open-checkup-guide').addEventListener('click', () => dialog.showModal());
+        input.addEventListener('invalid', () => {
+            if (input.validity.valueMissing) input.setCustomValidity('출생연도를 입력하세요.');
+        });
+        requiredSexOption.addEventListener('invalid', () => {
+            if (requiredSexOption.validity.valueMissing) {
+                requiredSexOption.setCustomValidity('성별을 선택하세요.');
+            }
+        });
+        form.addEventListener('change', (event) => {
+            if (event.target.name === 'checkup-sex') requiredSexOption.setCustomValidity('');
+        });
+        form.addEventListener('reset', () => requiredSexOption.setCustomValidity(''));
+
+        document.getElementById('open-checkup-guide-home').addEventListener('click', () => dialog.showModal());
+        document.getElementById('open-checkup-guide-notice').addEventListener('click', () => dialog.showModal());
         document.getElementById('close-checkup-guide').addEventListener('click', () => dialog.close());
         document.getElementById('close-checkup-guide-bottom').addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', () => {
@@ -2517,7 +2632,7 @@ function toggleBloodTest(id, button) {
             event.preventDefault();
             const birthYear = Number(input.value);
             if (birthYear < 1900 || birthYear > screeningYear) {
-                input.setCustomValidity('1900년부터 2026년 사이의 출생연도를 입력해 주세요.');
+                input.setCustomValidity('1900년부터 2027년 사이의 출생연도를 입력해 주세요.');
                 input.reportValidity();
                 return;
             }
@@ -2527,15 +2642,11 @@ function toggleBloodTest(id, button) {
             const matchingYear = age % 2 === 0;
             const items = [];
             if (age >= 20 && matchingYear) {
-                items.push('일반건강검진 · 20세 이상 격년제 기준. 가입 자격에 따라 달라져요.');
+                items.push('일반건강검진 · 신체계측, 혈압 측정, 혈액검사, 소변검사 등');
                 items.push(age === 40
                     ? '구강검진 · 일반건강검진 공통 항목. 40세는 치면세균막 검사 포함'
                     : '구강검진 · 일반건강검진 공통 항목');
-                if (isFemale) items.push('자궁경부암 검진 · 20세 이상 여성');
-            }
-            if (age >= 40 && matchingYear) {
-                items.push('위암 검진 · 40세 이상');
-                if (isFemale) items.push('유방암 검진 · 40세 이상 여성');
+                items.push('흉부 X선 검사: · 50세 이상 및 20~49세 고위험 직업군 대상');
             }
             const lipidStartAge = isFemale ? 40 : 24;
             if (age >= lipidStartAge && (age - lipidStartAge) % 4 === 0) {
@@ -2545,6 +2656,11 @@ function toggleBloodTest(id, button) {
             if (age === 56) items.push('C형간염 · 56세');
             if ([56, 66].includes(age)) items.push('폐기능 · 56·66세');
             if (isFemale && [54, 60, 66].includes(age)) items.push('골밀도 · 54·60·66세 여성');
+
+            if (age >= 40 && matchingYear) items.push('위암 검진 · 40세 이상');
+            if (age >= 50) items.push('대장암 검진 · 50세 이상, 매년');
+            if (isFemale && age >= 40 && matchingYear) items.push('유방암 검진 · 40세 이상 여성');
+            if (isFemale && age >= 20 && matchingYear) items.push('자궁경부암 검진 · 20세 이상 여성');
 
             if (age >= 20 && age <= 34 && matchingYear) {
                 items.push('정신건강검사(우울증) · 20~34세, 2년마다');
@@ -2559,14 +2675,25 @@ function toggleBloodTest(id, button) {
             if ([66, 70, 80].includes(age)) items.push('노인신체기능검사 · 66·70·80세');
             if (age >= 66 && matchingYear) items.push('인지기능장애검사 · 66세 이상, 2년에 1회');
 
-            if (age >= 50) items.push('대장암 검진 · 50세 이상, 매년.');
             if (age >= 40) items.push('간암 검진 · 40세 이상 공단 선정 고위험군');
             if (age >= 54 && age <= 74) items.push('폐암 검진 · 54~74세 공단 선정 고위험군');
 
             const heading = document.createElement('h3');
             heading.className = 'text-base font-extrabold';
             heading.textContent = screeningYear + '년 확인할 검진 항목';
-            result.replaceChildren(heading);
+            const resultHeader = document.createElement('div');
+            resultHeader.className = 'flex items-center justify-between gap-2';
+            const detailsButton = document.createElement('button');
+            detailsButton.type = 'button';
+            detailsButton.className = 'shrink-0 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1.5 text-xs font-semibold text-orange-800 hover:bg-orange-100';
+            detailsButton.textContent = '공단검진 안내 보기 ›';
+            detailsButton.addEventListener('click', () => {
+                dialog.close();
+                showPage('national');
+                document.getElementById('tab-national').focus({ preventScroll: true });
+            });
+            resultHeader.append(heading, detailsButton);
+            result.replaceChildren(resultHeader);
 
             if (items.length) {
                 const list = document.createElement('ul');
@@ -2582,11 +2709,11 @@ function toggleBloodTest(id, button) {
                     icon.setAttribute('aria-hidden', 'true');
                     icon.textContent = '✓';
                     const text = document.createElement('span');
-                    text.append(label, ' · ' + detail);
+                    text.append(label, (title.endsWith(':') ? ' ' : ' · ') + detail);
                     if (title === '대장암 검진') {
-                        const coverage = document.createElement('strong');
+                        const coverage = document.createElement('span');
                         coverage.className = 'block';
-                        coverage.textContent = '이 검사에서 이상이 있어야 대장 내시경 지원됨 (수면비 별도)';
+                        coverage.textContent = '대변검사 양성 시 대장내시경 (수면비 별도)';
                         text.append(coverage);
                     }
                     if (title === '폐암 검진') {
@@ -2622,11 +2749,39 @@ function toggleBloodTest(id, button) {
 
             const note = document.createElement('p');
             note.className = 'mt-2 text-sm text-gray-600';
-            note.textContent = '비사무직 직장가입자는 출생연도와 관계없이 매년 일반건강검진(구강검진 포함) 대상이에요. 이월·추가 등록 등 개인별 대상 여부도 공단에서 확인해 주세요.';
+            const annualScreening = document.createElement('strong');
+            annualScreening.textContent = '비사무직 직장가입자는 매년 일반건강검진 대상이에요.';
+            note.append(annualScreening, ' 이월·추가 등록 등 개인별 대상 여부도 공단에서 확인해 주세요.');
             if (!items.length) heading.textContent = '출생연도만으로 안내할 항목이 없어요.';
             result.append(note);
         });
     })();
+</script>
+<script>
+    document.getElementById('share-checkup-site').addEventListener('click', async () => {
+        const status = document.getElementById('share-checkup-status');
+        status.hidden = true;
+        const url = /^https?:$/.test(location.protocol)
+            ? location.origin + location.pathname
+            : document.querySelector('meta[property="og:url"]').content;
+
+        if (typeof navigator.share === 'function') {
+            try {
+                await navigator.share({ title: '양정분 검진센터', url });
+                return;
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(url);
+            status.textContent = '링크를 복사했어요. 카카오톡 채팅창에 붙여넣어 주세요.';
+            status.hidden = false;
+        } catch {
+            window.prompt('링크를 복사해 카카오톡 채팅창에 붙여넣어 주세요.', url);
+        }
+    });
 </script>
 </body>
 </html>
